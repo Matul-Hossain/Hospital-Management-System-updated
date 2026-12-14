@@ -1,0 +1,1137 @@
+
+{% extends "base.html" %}
+
+{% block title %}Billing{% endblock %}
+{% block heading %}Billing & Payments{% endblock %}
+
+{% block content %}
+
+<style>
+/* ================= BILLING PAGE ================= */
+
+.billing-page {
+    --primary: #1764b1;
+    --primary-dark: #104d8b;
+    --teal: #10a99c;
+    --dark: #17365c;
+    --muted: #75869b;
+    --border: #e4ecf5;
+    color: var(--dark);
+}
+
+.billing-page * {
+    box-sizing: border-box;
+}
+
+.billing-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.billing-stat {
+    position: relative;
+    overflow: hidden;
+    padding: 23px;
+    border-radius: 16px;
+    color: white;
+    box-shadow: 0 8px 22px rgba(30, 70, 120, .12);
+}
+
+.billing-stat:nth-child(1) {
+    background: linear-gradient(135deg, #14569d, #3689d7);
+}
+
+.billing-stat:nth-child(2) {
+    background: linear-gradient(135deg, #079b91, #35c5b2);
+}
+
+.billing-stat:nth-child(3) {
+    background: linear-gradient(135deg, #4759b8, #8292eb);
+}
+
+.billing-stat::after {
+    content: "";
+    position: absolute;
+    width: 115px;
+    height: 115px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.10);
+    right: -28px;
+    top: -38px;
+}
+
+.billing-stat small {
+    display: block;
+    font-size: 13px;
+    opacity: .9;
+    margin-bottom: 10px;
+}
+
+.billing-stat h2 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 750;
+}
+
+.billing-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 23px;
+    box-shadow: 0 5px 22px rgba(20, 60, 100, .05);
+}
+
+.billing-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.billing-toolbar h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 750;
+    color: var(--dark);
+}
+
+.billing-search {
+    width: 280px;
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 14px;
+    outline: none;
+    font-size: 13px;
+    transition: .2s;
+}
+
+.billing-search:focus,
+.billing-form input:focus,
+.billing-form select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(23,100,177,.10);
+}
+
+.billing-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 18px;
+    color: white;
+    background: linear-gradient(135deg, #1764b1, #10a99c);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.billing-btn:hover {
+    opacity: .92;
+    transform: translateY(-1px);
+}
+
+.billing-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.billing-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.billing-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.billing-table th {
+    background: #eff6fd;
+    color: #31577e;
+    padding: 14px 12px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.billing-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 12px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.billing-table tbody tr:hover td {
+    background: #f8fbff;
+}
+
+.billing-id {
+    color: var(--primary);
+    font-weight: 750;
+}
+
+.payment-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.payment-paid {
+    background: #e3f8ed;
+    color: #16804b;
+}
+
+.payment-unpaid {
+    background: #fff0ed;
+    color: #d34b3d;
+}
+
+.payment-partial {
+    background: #fff5dc;
+    color: #a66a00;
+}
+
+.billing-action {
+    border: none;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    margin-right: 4px;
+}
+
+.billing-edit {
+    background: #e5f1ff;
+    color: #1764b1;
+}
+
+.billing-delete {
+    background: #ffe9e9;
+    color: #d33c3c;
+}
+
+.billing-message {
+    display: none;
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.billing-message.success {
+    display: block;
+    background: #e6f8ef;
+    color: #16804b;
+}
+
+.billing-message.error {
+    display: block;
+    background: #fff0f0;
+    color: #c03939;
+}
+
+/* ================= MODAL ================= */
+
+.billing-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(13, 34, 60, .60);
+    padding: 20px;
+    overflow-y: auto;
+    justify-content: center;
+    align-items: center;
+}
+
+.billing-modal.active {
+    display: flex;
+}
+
+.billing-modal-content {
+    width: 100%;
+    max-width: 570px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 17px;
+    box-shadow: 0 15px 50px rgba(0,0,0,.20);
+}
+
+.billing-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    color: white;
+    background: linear-gradient(135deg, #14569d, #10a99c);
+}
+
+.billing-modal-header h3 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.billing-close {
+    border: none;
+    background: transparent;
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.billing-form {
+    padding: 24px;
+}
+
+.billing-form label {
+    display: block;
+    margin-bottom: 7px;
+    color: #31577e;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.billing-form input,
+.billing-form select {
+    width: 100%;
+    padding: 11px 12px;
+    margin-bottom: 17px;
+    border: 1px solid #dce6f0;
+    border-radius: 9px;
+    outline: none;
+    background: white;
+    font-size: 13px;
+}
+
+.billing-total-box {
+    padding: 15px;
+    margin: 4px 0 18px;
+    border-radius: 11px;
+    background: #edf6ff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.billing-total-box span {
+    color: #31577e;
+    font-weight: 700;
+}
+
+.billing-total-box strong {
+    font-size: 22px;
+    color: #087e83;
+}
+
+.billing-form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.billing-cancel {
+    border: none;
+    border-radius: 9px;
+    padding: 11px 18px;
+    background: #edf1f6;
+    color: #43566b;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.billing-empty {
+    text-align: center;
+    padding: 35px !important;
+    color: #8292a5;
+}
+
+@media(max-width: 750px) {
+    .billing-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .billing-toolbar {
+        align-items: stretch;
+    }
+
+    .billing-search {
+        width: 100%;
+    }
+
+    .billing-toolbar .billing-btn {
+        width: 100%;
+    }
+}
+</style>
+
+
+<div class="billing-page">
+
+    <!-- STATISTICS -->
+
+    <div class="billing-stats">
+
+        <div class="billing-stat">
+            <small>Total Bills</small>
+            <h2 id="totalBills">0</h2>
+        </div>
+
+        <div class="billing-stat">
+            <small>Paid Bills</small>
+            <h2 id="paidBills">0</h2>
+        </div>
+
+        <div class="billing-stat">
+            <small>Outstanding Amount</small>
+            <h2 id="outstandingAmount">৳0.00</h2>
+        </div>
+
+    </div>
+
+
+    <!-- BILLING TABLE -->
+
+    <div class="billing-panel">
+
+        <div class="billing-toolbar">
+
+            <h3>Billing Records</h3>
+
+            <input
+                type="text"
+                id="billSearch"
+                class="billing-search"
+                placeholder="Search Bill ID, Patient, Doctor..."
+            >
+
+            <button
+                type="button"
+                class="billing-btn"
+                onclick="openBillForm()"
+            >
+                + Create Bill
+            </button>
+
+        </div>
+
+        <div id="billMessage" class="billing-message"></div>
+
+        <div class="billing-table-wrap">
+
+            <table class="billing-table">
+
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Appointment ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Consultation Fee</th>
+                        <th>Medicine Charge</th>
+                        <th>Other Charge</th>
+                        <th>Total Amount</th>
+                        <th>Payment Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="billTableBody">
+
+                    <tr>
+                        <td colspan="10" class="billing-empty">
+                            Loading bills...
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CREATE / EDIT MODAL -->
+
+<div class="billing-modal" id="billModal">
+
+    <div class="billing-modal-content">
+
+        <div class="billing-modal-header">
+
+            <h3 id="billModalTitle">Create New Bill</h3>
+
+            <button
+                type="button"
+                class="billing-close"
+                onclick="closeBillForm()"
+            >
+                &times;
+            </button>
+
+        </div>
+
+        <form id="billForm" class="billing-form">
+
+            <input type="hidden" id="billId">
+
+            <label for="billAppointment">Appointment *</label>
+
+            <select id="billAppointment" required>
+                <option value="">Select Appointment</option>
+            </select>
+
+
+            <label for="consultationFee">Consultation Fee (৳)</label>
+
+            <input
+                type="number"
+                id="consultationFee"
+                min="0"
+                step="0.01"
+                value="0"
+                required
+            >
+
+
+            <label for="medicineCharge">Medicine Charge (৳)</label>
+
+            <input
+                type="number"
+                id="medicineCharge"
+                min="0"
+                step="0.01"
+                value="0"
+                required
+            >
+
+
+            <label for="otherCharge">Other Charge (৳)</label>
+
+            <input
+                type="number"
+                id="otherCharge"
+                min="0"
+                step="0.01"
+                value="0"
+                required
+            >
+
+
+            <div class="billing-total-box">
+                <span>Total Amount</span>
+                <strong>৳<span id="billTotal">0.00</span></strong>
+            </div>
+
+
+            <label for="paymentStatus">Payment Status *</label>
+
+            <select id="paymentStatus" required>
+                <option value="Unpaid">Unpaid</option>
+                <option value="Partial">Partial</option>
+                <option value="Paid">Paid</option>
+            </select>
+
+
+            <div class="billing-form-buttons">
+
+                <button
+                    type="button"
+                    class="billing-cancel"
+                    onclick="closeBillForm()"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="billing-btn"
+                    id="saveBillBtn"
+                >
+                    Save Bill
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* ================= GLOBAL VARIABLES ================= */
+
+let billRecords = [];
+let billAppointments = [];
+
+const BILL_API = "/api/billing";
+const APPOINTMENT_API = "/api/appointments";
+
+
+/* ================= MESSAGE ================= */
+
+function showBillMessage(message, type = "success") {
+
+    const element = document.getElementById("billMessage");
+
+    element.textContent = message;
+
+    element.className = "billing-message " + type;
+
+    element.style.display = "block";
+
+    setTimeout(() => {
+        element.style.display = "none";
+    }, 3500);
+
+}
+
+
+/* ================= LOAD APPOINTMENTS ================= */
+
+async function loadAppointmentsForBill() {
+
+    const select = document.getElementById("billAppointment");
+
+    try {
+
+        const response = await fetch(APPOINTMENT_API);
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not load appointments.");
+        }
+
+        billAppointments = Array.isArray(result)
+            ? result
+            : (result.appointments || []);
+
+        select.innerHTML =
+            '<option value="">Select Appointment</option>';
+
+        billAppointments.forEach(item => {
+
+            const option = document.createElement("option");
+
+            option.value = item.appointment_id;
+
+            option.textContent =
+                `#${item.appointment_id} - ${item.patient_name || "Patient"} - ${item.doctor_name || "Doctor"}`;
+
+            select.appendChild(option);
+
+        });
+
+    } catch (error) {
+
+        console.error("Appointment loading error:", error);
+
+        showBillMessage(error.message, "error");
+
+    }
+
+}
+
+
+/* ================= LOAD BILLS ================= */
+
+async function loadBills() {
+
+    const tbody = document.getElementById("billTableBody");
+
+    try {
+
+        const search = document.getElementById("billSearch").value.trim();
+
+        const response = await fetch(
+            `${BILL_API}?search=${encodeURIComponent(search)}`
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Could not load bills.");
+        }
+
+        billRecords = Array.isArray(result)
+            ? result
+            : (result.bills || []);
+
+        renderBills(billRecords);
+
+        updateBillStatistics();
+
+    } catch (error) {
+
+        console.error("Bill loading error:", error);
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="10" class="billing-empty">
+                    Unable to load bills. Please check the billing API.
+                </td>
+            </tr>
+        `;
+
+        showBillMessage(error.message, "error");
+
+    }
+
+}
+
+
+/* ================= RENDER BILLS ================= */
+
+function renderBills(records) {
+
+    const tbody = document.getElementById("billTableBody");
+
+    tbody.innerHTML = "";
+
+    if (!records.length) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="10" class="billing-empty">
+                    No billing records found.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    records.forEach(bill => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            { value: "#" + bill.bill_id, className: "billing-id" },
+            { value: "#" + bill.appointment_id },
+            { value: bill.patient_name || "N/A" },
+            { value: bill.doctor_name || "N/A" },
+            { value: "৳" + Number(bill.consultation_fee || 0).toFixed(2) },
+            { value: "৳" + Number(bill.medicine_charge || 0).toFixed(2) },
+            { value: "৳" + Number(bill.other_charge || 0).toFixed(2) },
+            { value: "৳" + Number(bill.total_amount || 0).toFixed(2) }
+        ];
+
+        values.forEach(item => {
+
+            const td = document.createElement("td");
+
+            td.textContent = item.value;
+
+            if (item.className) {
+                td.className = item.className;
+            }
+
+            row.appendChild(td);
+
+        });
+
+
+        const statusCell = document.createElement("td");
+
+        const badge = document.createElement("span");
+
+        const status = String(bill.payment_status || "Unpaid");
+
+        badge.textContent = status;
+
+        badge.className = "payment-badge";
+
+        if (status.toLowerCase() === "paid") {
+            badge.classList.add("payment-paid");
+        } else if (status.toLowerCase() === "partial") {
+            badge.classList.add("payment-partial");
+        } else {
+            badge.classList.add("payment-unpaid");
+        }
+
+        statusCell.appendChild(badge);
+
+        row.appendChild(statusCell);
+
+
+        const actionCell = document.createElement("td");
+
+        const editButton = document.createElement("button");
+
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+        editButton.className = "billing-action billing-edit";
+
+        editButton.addEventListener("click", () => {
+            editBill(bill.bill_id);
+        });
+
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.className = "billing-action billing-delete";
+
+        deleteButton.addEventListener("click", () => {
+            deleteBill(bill.bill_id);
+        });
+
+
+        actionCell.appendChild(editButton);
+        actionCell.appendChild(deleteButton);
+
+        row.appendChild(actionCell);
+
+        tbody.appendChild(row);
+
+    });
+
+}
+
+
+/* ================= STATISTICS ================= */
+
+function updateBillStatistics() {
+
+    const total = billRecords.length;
+
+    const paid = billRecords.filter(
+        bill => String(bill.payment_status).toLowerCase() === "paid"
+    ).length;
+
+    const outstanding = billRecords.reduce((sum, bill) => {
+
+        const amount = Number(bill.total_amount) || 0;
+
+        const status = String(bill.payment_status || "").toLowerCase();
+
+        return sum + (status === "paid" ? 0 : amount);
+
+    }, 0);
+
+    document.getElementById("totalBills").textContent = total;
+
+    document.getElementById("paidBills").textContent = paid;
+
+    document.getElementById("outstandingAmount").textContent =
+        "৳" + outstanding.toFixed(2);
+
+}
+
+
+/* ================= OPEN FORM ================= */
+
+function openBillForm() {
+
+    document.getElementById("billForm").reset();
+
+    document.getElementById("billId").value = "";
+
+    document.getElementById("billAppointment").disabled = false;
+
+    document.getElementById("billModalTitle").textContent =
+        "Create New Bill";
+
+    document.getElementById("saveBillBtn").textContent =
+        "Create Bill";
+
+    document.getElementById("billTotal").textContent = "0.00";
+
+    document.getElementById("billModal").classList.add("active");
+
+}
+
+
+/* ================= CLOSE FORM ================= */
+
+function closeBillForm() {
+
+    document.getElementById("billModal").classList.remove("active");
+
+}
+
+
+/* ================= CALCULATE TOTAL ================= */
+
+function calculateBillTotal() {
+
+    const consultation =
+        Number(document.getElementById("consultationFee").value) || 0;
+
+    const medicine =
+        Number(document.getElementById("medicineCharge").value) || 0;
+
+    const other =
+        Number(document.getElementById("otherCharge").value) || 0;
+
+    const total = consultation + medicine + other;
+
+    document.getElementById("billTotal").textContent =
+        total.toFixed(2);
+
+}
+
+
+document.getElementById("consultationFee").addEventListener(
+    "input", calculateBillTotal
+);
+
+document.getElementById("medicineCharge").addEventListener(
+    "input", calculateBillTotal
+);
+
+document.getElementById("otherCharge").addEventListener(
+    "input", calculateBillTotal
+);
+
+
+/* ================= EDIT BILL ================= */
+
+function editBill(id) {
+
+    const bill = billRecords.find(
+        item => Number(item.bill_id) === Number(id)
+    );
+
+    if (!bill) {
+        showBillMessage("Bill not found.", "error");
+        return;
+    }
+
+    document.getElementById("billId").value = bill.bill_id;
+
+    document.getElementById("billAppointment").value =
+        bill.appointment_id;
+
+    document.getElementById("billAppointment").disabled = true;
+
+    document.getElementById("consultationFee").value =
+        bill.consultation_fee ?? 0;
+
+    document.getElementById("medicineCharge").value =
+        bill.medicine_charge ?? 0;
+
+    document.getElementById("otherCharge").value =
+        bill.other_charge ?? 0;
+
+    document.getElementById("paymentStatus").value =
+        bill.payment_status || "Unpaid";
+
+    document.getElementById("billModalTitle").textContent =
+        "Edit Bill #" + bill.bill_id;
+
+    document.getElementById("saveBillBtn").textContent =
+        "Update Bill";
+
+    calculateBillTotal();
+
+    document.getElementById("billModal").classList.add("active");
+
+}
+
+
+/* ================= CREATE / UPDATE ================= */
+
+document.getElementById("billForm").addEventListener(
+    "submit",
+    async function(event) {
+
+        event.preventDefault();
+
+        const id = document.getElementById("billId").value;
+
+        const appointmentSelect =
+            document.getElementById("billAppointment");
+
+        const data = {
+
+            appointment_id: appointmentSelect.value,
+
+            consultation_fee:
+                document.getElementById("consultationFee").value,
+
+            medicine_charge:
+                document.getElementById("medicineCharge").value,
+
+            other_charge:
+                document.getElementById("otherCharge").value,
+
+            payment_status:
+                document.getElementById("paymentStatus").value
+
+        };
+
+
+        if (!id && !data.appointment_id) {
+
+            showBillMessage("Please select an appointment.", "error");
+
+            return;
+
+        }
+
+
+        if (
+            Number(data.consultation_fee) < 0 ||
+            Number(data.medicine_charge) < 0 ||
+            Number(data.other_charge) < 0
+        ) {
+
+            showBillMessage("Charges cannot be negative.", "error");
+
+            return;
+
+        }
+
+
+        const button = document.getElementById("saveBillBtn");
+
+        button.disabled = true;
+
+        button.textContent = "Saving...";
+
+
+        try {
+
+            const response = await fetch(
+                id ? `${BILL_API}/${id}` : BILL_API,
+                {
+                    method: id ? "PUT" : "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(data)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || result.error || result.success === false) {
+                throw new Error(result.error || result.message || "Bill operation failed.");
+            }
+
+            closeBillForm();
+
+            await loadBills();
+
+            showBillMessage(
+                result.message || (id
+                    ? "Bill updated successfully!"
+                    : "Bill created successfully!"),
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error("Bill save error:", error);
+
+            showBillMessage(error.message, "error");
+
+        } finally {
+
+            button.disabled = false;
+
+            button.textContent = id ? "Update Bill" : "Create Bill";
+
+        }
+
+    }
+);
+
+
+/* ================= DELETE BILL ================= */
+
+async function deleteBill(id) {
+
+    if (!confirm("Are you sure you want to delete this bill?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(`${BILL_API}/${id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.error || result.success === false) {
+            throw new Error(result.error || result.message || "Could not delete bill.");
+        }
+
+        await loadBills();
+
+        showBillMessage(
+            result.message || "Bill deleted successfully!",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error("Bill delete error:", error);
+
+        showBillMessage(error.message, "error");
+
+    }
+
+}
+
+
+/* ================= SEARCH ================= */
+
+document.getElementById("billSearch").addEventListener(
+    "input",
+    loadBills
+);
+
+
+/* ================= MODAL CLICK ================= */
+
+document.getElementById("billModal").addEventListener(
+    "click",
+    function(event) {
+
+        if (event.target === this) {
+            closeBillForm();
+        }
+
+    }
+);
+
+
+/* ================= INITIAL LOAD ================= */
+
+document.addEventListener("DOMContentLoaded", async function() {
+
+    await loadAppointmentsForBill();
+
+    await loadBills();
+
+});
+
+</script>
+
+{% endblock %}

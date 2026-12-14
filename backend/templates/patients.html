@@ -1,0 +1,1144 @@
+
+{% extends "base.html" %}
+
+{% block title %}Patient Management{% endblock %}
+{% block heading %}Patient Management{% endblock %}
+
+{% block content %}
+
+
+<style>
+/* =========================================
+   MEDICARE - COLORFUL PATIENT MANAGEMENT
+========================================= */
+
+.patient-page {
+    --navy: #172554;
+    --blue: #2878f0;
+    --purple: #7651e8;
+    --teal: #08b9a5;
+    --green: #12a86b;
+    --orange: #ff913d;
+    --pink: #ed4f91;
+    --red: #ed5263;
+
+    width: 100%;
+    padding: 25px;
+    color: #263452;
+    font-family: 'Inter', sans-serif;
+
+    background:
+        radial-gradient(circle at 5% 5%, rgba(40,120,240,.13), transparent 25%),
+        radial-gradient(circle at 95% 30%, rgba(118,81,232,.13), transparent 25%),
+        radial-gradient(circle at 45% 100%, rgba(8,185,165,.10), transparent 30%);
+
+    border-radius: 18px;
+}
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.patient-page .patient-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding: 36px;
+    margin-bottom: 27px;
+    border-radius: 23px;
+    color: white;
+
+    background: linear-gradient(
+        115deg,
+        #172554 0%,
+        #4338ca 42%,
+        #7651e8 72%,
+        #08b9a5 100%
+    );
+
+    box-shadow: 0 15px 35px rgba(67,56,202,.25);
+}
+
+.patient-page .patient-hero::before {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border: 45px solid rgba(255,255,255,.13);
+    border-radius: 50%;
+    right: -65px;
+    top: -165px;
+}
+
+.patient-page .patient-hero::after {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    background: rgba(255,255,255,.10);
+    border-radius: 50%;
+    right: 200px;
+    bottom: -130px;
+}
+
+.patient-page .patient-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.patient-page .patient-hero-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 900;
+    color: #a7fff0;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.22);
+    padding: 8px 14px;
+    border-radius: 30px;
+    margin-bottom: 14px;
+}
+
+.patient-page .patient-hero h2 {
+    font-size: 31px;
+    font-weight: 900;
+    color: white;
+    margin: 0 0 11px;
+    letter-spacing: -.7px;
+}
+
+.patient-page .patient-hero p {
+    color: rgba(255,255,255,.90);
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.9;
+    max-width: 650px;
+}
+
+/* PATIENT COUNT */
+
+.patient-page .patient-count-card {
+    position: relative;
+    z-index: 2;
+    min-width: 175px;
+    padding: 21px;
+    border-radius: 17px;
+
+    background: rgba(255,255,255,.17);
+    border: 1px solid rgba(255,255,255,.28);
+    backdrop-filter: blur(9px);
+
+    box-shadow: 0 8px 20px rgba(20,30,80,.12);
+}
+
+.patient-page .patient-count-card span {
+    display: block;
+    font-size: 11px;
+    color: rgba(255,255,255,.90);
+    margin-bottom: 9px;
+    font-weight: 700;
+}
+
+.patient-page .patient-count-card strong {
+    display: block;
+    font-size: 36px;
+    color: white;
+    font-weight: 900;
+}
+
+/* =========================================
+   PANELS
+========================================= */
+
+.patient-page .patient-panel {
+    position: relative;
+    overflow: hidden;
+
+    background: linear-gradient(135deg, #ffffff, #f4f5ff);
+    border: 1px solid #e1e4ff;
+    border-radius: 21px;
+    padding: 27px;
+    margin-bottom: 25px;
+
+    box-shadow: 0 9px 25px rgba(66,54,130,.09);
+    transition: .25s ease;
+}
+
+.patient-page .patient-panel:hover {
+    box-shadow: 0 13px 30px rgba(66,54,130,.13);
+}
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.patient-page .patient-section-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #e8e8fa;
+}
+
+.patient-page .patient-section-icon {
+    width: 49px;
+    height: 49px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 15px;
+
+    background: linear-gradient(135deg, #6138d9, #9874ff);
+    color: white;
+    font-size: 23px;
+
+    box-shadow: 0 7px 16px rgba(112,71,235,.25);
+}
+
+.patient-page .patient-section-title h3 {
+    margin: 0 0 6px;
+    color: #172554;
+    font-size: 19px;
+    font-weight: 900;
+}
+
+.patient-page .patient-section-title p {
+    margin: 0;
+    color: #7885a1;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* =========================================
+   REGISTRATION FORM
+========================================= */
+
+.patient-page .patient-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 21px;
+}
+
+.patient-page .patient-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 850;
+    color: #33456c;
+    margin-bottom: 9px;
+}
+
+.patient-page .patient-field label .required {
+    color: #ed5263;
+    font-weight: 900;
+}
+
+.patient-page .patient-field input,
+.patient-page .patient-field select {
+    width: 100%;
+    box-sizing: border-box;
+    height: 48px;
+    padding: 0 15px;
+
+    border: 1px solid #dfe3f5;
+    border-radius: 11px;
+
+    background: linear-gradient(120deg, #f7f8ff, #f0faff);
+    color: #263452;
+
+    font-size: 13px;
+    font-weight: 600;
+    outline: none;
+    transition: .25s ease;
+}
+
+.patient-page .patient-field input:hover,
+.patient-page .patient-field select:hover {
+    border-color: #a99af4;
+    background: #ffffff;
+}
+
+.patient-page .patient-field input:focus,
+.patient-page .patient-field select:focus {
+    border-color: #7651e8;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(118,81,232,.13);
+}
+
+.patient-page .patient-field input::placeholder {
+    color: #a0a9bd;
+    font-weight: 400;
+}
+
+/* =========================================
+   FORM FOOTER
+========================================= */
+
+.patient-page .patient-form-footer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 26px;
+    padding-top: 22px;
+    border-top: 1px solid #e7e8f5;
+}
+
+/* ADD / UPDATE BUTTON */
+
+.patient-page .patient-primary-btn {
+    border: 0 !important;
+    padding: 13px 25px !important;
+    border-radius: 11px !important;
+
+    color: #ffffff !important;
+    background: linear-gradient(110deg, #1768d5, #7651e8) !important;
+
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    cursor: pointer;
+    transition: all .25s ease;
+    box-shadow: 0 7px 17px rgba(83,82,220,.24);
+}
+
+.patient-page .patient-primary-btn:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(110deg, #1258bf, #6138d9) !important;
+    box-shadow: 0 11px 23px rgba(83,82,220,.32);
+}
+
+.patient-page .patient-primary-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* CANCEL BUTTON */
+
+.patient-page .patient-secondary-btn {
+    padding: 12px 20px !important;
+    border-radius: 11px !important;
+    border: 0 !important;
+
+    color: white !important;
+    background: linear-gradient(110deg, #ed5263, #f58a62) !important;
+
+    font-size: 12px !important;
+    font-weight: 850 !important;
+    cursor: pointer;
+    transition: .25s ease;
+    box-shadow: 0 6px 15px rgba(237,82,99,.20);
+}
+
+.patient-page .patient-secondary-btn:hover {
+    transform: translateY(-3px);
+    filter: brightness(.95);
+}
+
+/* SUCCESS / ERROR MESSAGE */
+
+.patient-page .patient-message {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 8px;
+}
+
+/* =========================================
+   TABLE TOOLBAR
+========================================= */
+
+.patient-page .patient-table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 19px;
+}
+
+.patient-page .patient-record-label {
+    color: #263d69;
+    font-size: 13px;
+    font-weight: 900;
+    background: linear-gradient(110deg, #e9edff, #e3f9f5);
+    padding: 10px 15px;
+    border-radius: 9px;
+}
+
+.patient-page .patient-search-box {
+    position: relative;
+    width: 300px;
+    max-width: 100%;
+}
+
+.patient-page .patient-search-box input {
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+    padding: 0 14px 0 42px;
+
+    border-radius: 11px;
+    border: 1px solid #dfe3f5;
+    background: linear-gradient(120deg, #f6f7ff, #f0faff);
+
+    outline: none;
+    color: #263452;
+    font-size: 12px;
+    font-weight: 600;
+    transition: .25s;
+}
+
+.patient-page .patient-search-box input:focus {
+    background: #ffffff;
+    border-color: #7651e8;
+    box-shadow: 0 0 0 4px rgba(118,81,232,.12);
+}
+
+.patient-page .patient-search-symbol {
+    position: absolute;
+    left: 14px;
+    top: 11px;
+    color: #7651e8;
+    font-size: 19px;
+    font-weight: 900;
+    pointer-events: none;
+}
+
+/* =========================================
+   PATIENT TABLE
+========================================= */
+
+.patient-page .patient-table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e0e5f5;
+    border-radius: 14px;
+    box-shadow: 0 5px 14px rgba(35,50,100,.05);
+}
+
+.patient-page .patient-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.patient-page .patient-table thead th {
+    padding: 16px 14px;
+
+    background: linear-gradient(105deg, #172554, #4338ca, #6552cb) !important;
+    color: #ffffff !important;
+
+    font-size: 10px;
+    font-weight: 900;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+
+    border-bottom: 0;
+    white-space: nowrap;
+}
+
+.patient-page .patient-table thead th:first-child {
+    border-radius: 11px 0 0 0;
+}
+
+.patient-page .patient-table thead th:last-child {
+    border-radius: 0 11px 0 0;
+}
+
+.patient-page .patient-table tbody td {
+    padding: 16px 14px;
+    border-bottom: 1px solid #e9ecf7;
+    color: #586984;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.patient-page .patient-table tbody tr:nth-child(even) {
+    background: #f0f3ff;
+}
+
+.patient-page .patient-table tbody tr:nth-child(odd) {
+    background: #ffffff;
+}
+
+.patient-page .patient-table tbody tr {
+    transition: background .2s ease;
+}
+
+.patient-page .patient-table tbody tr:hover {
+    background: #e5edff !important;
+}
+
+.patient-page .patient-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.patient-page .patient-table .patient-id {
+    color: #6946dc;
+    font-weight: 900;
+}
+
+.patient-page .patient-name {
+    color: #263c65;
+    font-weight: 850;
+}
+
+/* GENDER BADGE */
+
+.patient-page .patient-gender {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+
+    background: linear-gradient(110deg, #dff3ff, #e6e5ff);
+    color: #4b54c0;
+
+    font-size: 10px;
+    font-weight: 900;
+}
+
+/* EMPTY TABLE */
+
+.patient-page .patient-empty {
+    text-align: center;
+    padding: 42px !important;
+    color: #8b98b1 !important;
+    font-weight: 700;
+}
+
+/* =========================================
+   EDIT AND DELETE BUTTONS
+========================================= */
+
+.patient-page .patient-action-btn {
+    border: 0 !important;
+    padding: 9px 14px !important;
+    border-radius: 8px !important;
+
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    cursor: pointer;
+    margin-right: 5px;
+    transition: all .22s ease;
+}
+
+/* EDIT - PURPLE */
+
+.patient-page .patient-edit-btn {
+    background: linear-gradient(110deg, #6138d9, #9874ff) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 11px rgba(112,71,235,.19);
+}
+
+.patient-page .patient-edit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 15px rgba(112,71,235,.30);
+    filter: brightness(1.08);
+}
+
+/* DELETE - RED */
+
+.patient-page .patient-delete-btn {
+    background: linear-gradient(110deg, #d93455, #f46f78) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 11px rgba(237,82,99,.19);
+}
+
+.patient-page .patient-delete-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 15px rgba(237,82,99,.30);
+    filter: brightness(1.06);
+}
+
+.patient-page .patient-action-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+
+.patient-page .patient-table-container::-webkit-scrollbar {
+    height: 9px;
+}
+
+.patient-page .patient-table-container::-webkit-scrollbar-track {
+    background: #e9edff;
+    border-radius: 20px;
+}
+
+.patient-page .patient-table-container::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, #2878f0, #7651e8);
+    border-radius: 20px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media(max-width: 1000px) {
+    .patient-page .patient-form-grid {
+        gap: 16px;
+    }
+}
+
+@media(max-width: 768px) {
+    .patient-page {
+        padding: 14px;
+    }
+
+    .patient-page .patient-hero {
+        padding: 25px;
+    }
+
+    .patient-page .patient-hero h2 {
+        font-size: 24px;
+    }
+
+    .patient-page .patient-panel {
+        padding: 19px;
+    }
+
+    .patient-page .patient-form-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .patient-page .patient-section-title h3 {
+        font-size: 17px;
+    }
+}
+
+@media(max-width: 480px) {
+    .patient-page .patient-hero {
+        padding: 21px;
+    }
+
+    .patient-page .patient-count-card {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .patient-page .patient-table-toolbar {
+        align-items: stretch;
+    }
+
+    .patient-page .patient-search-box {
+        width: 100%;
+    }
+
+    .patient-page .patient-form-footer {
+        align-items: stretch;
+    }
+
+    .patient-page .patient-primary-btn,
+    .patient-page .patient-secondary-btn {
+        width: 100%;
+    }
+
+    .patient-page .patient-hero h2 {
+        font-size: 22px;
+    }
+}
+
+</style>
+
+
+
+<div class="patient-page">
+
+    <!-- PAGE HEADER -->
+    <section class="patient-hero">
+
+        <div class="patient-hero-content">
+            <span class="patient-hero-tag">✦ MEDICARE HOSPITAL ADMINISTRATION</span>
+
+            <h2>Patient Management</h2>
+
+            <p>
+                Register new patients, update their information and
+                manage all hospital patient records.
+            </p>
+        </div>
+
+        <div class="patient-count-card">
+            <span>♙ Total Registered Patients</span>
+            <strong>{{ patients|length }}</strong>
+        </div>
+
+    </section>
+
+
+    <!-- REGISTRATION FORM -->
+    <section class="patient-panel">
+
+        <div class="patient-section-title">
+            <div class="patient-section-icon">＋</div>
+
+            <div>
+                <h3 id="formHeading">Register New Patient</h3>
+                <p id="formDescription">
+                    Enter patient information to create a new record.
+                </p>
+            </div>
+        </div>
+
+        <form id="patientForm">
+
+            <div class="patient-form-grid">
+
+                <div class="patient-field">
+                    <label for="patient_name">
+                        Patient Name <span class="required">*</span>
+                    </label>
+                    <input type="text" id="patient_name"
+                           placeholder="Enter full name" required>
+                </div>
+
+                <div class="patient-field">
+                    <label for="gender">
+                        Gender <span class="required">*</span>
+                    </label>
+                    <select id="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="patient-field">
+                    <label for="date_of_birth">Date of Birth</label>
+                    <input type="date" id="date_of_birth">
+                </div>
+
+                <div class="patient-field">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone"
+                           placeholder="Enter phone number">
+                </div>
+
+                <div class="patient-field">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email"
+                           placeholder="Enter email address">
+                </div>
+
+                <div class="patient-field">
+                    <label for="address">Residential Address</label>
+                    <input type="text" id="address"
+                           placeholder="Enter full address">
+                </div>
+
+            </div>
+
+            <div class="patient-form-footer">
+
+                <button type="submit"
+                        class="patient-primary-btn"
+                        id="patientSubmit">
+                    ＋ Add Patient
+                </button>
+
+                <button type="button"
+                        class="patient-secondary-btn"
+                        id="cancelEdit"
+                        style="display:none;">
+                    Cancel Edit
+                </button>
+
+                <span id="message" class="patient-message"></span>
+
+            </div>
+
+        </form>
+
+    </section>
+
+
+    <!-- PATIENT DIRECTORY -->
+    <section class="patient-panel">
+
+        <div class="patient-section-title">
+            <div class="patient-section-icon">♙</div>
+
+            <div>
+                <h3>Patient Directory</h3>
+                <p>Search, view and manage registered patient records.</p>
+            </div>
+        </div>
+
+        <div class="patient-table-toolbar">
+
+            <span class="patient-record-label">
+                All Patient Records
+            </span>
+
+            <div class="patient-search-box">
+                <span class="patient-search-symbol">⌕</span>
+                <input type="text"
+                       id="patientSearch"
+                       placeholder="Search name, ID, phone...">
+            </div>
+
+        </div>
+
+        <div class="patient-table-container">
+
+            <table class="patient-table">
+
+                <thead>
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>Patient Name</th>
+                        <th>Gender</th>
+                        <th>Date of Birth</th>
+                        <th>Phone</th>
+                        <th>Address</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="patientTableBody">
+
+                    {% for patient in patients %}
+
+                    <tr>
+
+                        <td class="patient-id">
+                            #{{ patient.patient_id }}
+                        </td>
+
+                        <td class="patient-name">
+                            {{ patient.patient_name }}
+                        </td>
+
+                        <td>
+                            <span class="patient-gender">
+                                {{ patient.gender }}
+                            </span>
+                        </td>
+
+                        <td>{{ patient.date_of_birth or '-' }}</td>
+                        <td>{{ patient.phone or '-' }}</td>
+                        <td>{{ patient.address or '-' }}</td>
+                        <td>{{ patient.email or '-' }}</td>
+
+                        <td>
+                            <button type="button"
+                                class="patient-action-btn patient-edit-btn"
+                                data-id="{{ patient.patient_id }}"
+                                data-name="{{ patient.patient_name or '' }}"
+                                data-gender="{{ patient.gender or '' }}"
+                                data-dob="{{ patient.date_of_birth or '' }}"
+                                data-phone="{{ patient.phone or '' }}"
+                                data-email="{{ patient.email or '' }}"
+                                data-address="{{ patient.address or '' }}">
+                                Edit
+                            </button>
+
+                            <button type="button"
+                                class="patient-action-btn patient-delete-btn"
+                                data-id="{{ patient.patient_id }}">
+                                Delete
+                            </button>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8" class="patient-empty">
+                            No patient records found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+const patientForm = document.getElementById("patientForm");
+const submitButton = document.getElementById("patientSubmit");
+const cancelButton = document.getElementById("cancelEdit");
+const message = document.getElementById("message");
+
+let editingPatientId = null;
+
+
+// GET FORM DATA
+function getPatientData() {
+
+    return {
+        patient_name: document.getElementById("patient_name").value.trim(),
+        gender: document.getElementById("gender").value,
+        date_of_birth: document.getElementById("date_of_birth").value || null,
+        phone: document.getElementById("phone").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        address: document.getElementById("address").value.trim()
+    };
+
+}
+
+
+// RESET FORM
+function resetPatientForm() {
+
+    patientForm.reset();
+
+    editingPatientId = null;
+
+    document.getElementById("formHeading").textContent =
+        "Register New Patient";
+
+    document.getElementById("formDescription").textContent =
+        "Enter patient information to create a new record.";
+
+    submitButton.textContent = "＋ Add Patient";
+
+    cancelButton.style.display = "none";
+
+    message.textContent = "";
+}
+
+
+// ADD / UPDATE PATIENT
+patientForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const patientData = getPatientData();
+
+    const isEditing = editingPatientId !== null;
+
+    const url = isEditing
+        ? `/api/patients/${editingPatientId}`
+        : "/patients";
+
+    const method = isEditing ? "PUT" : "POST";
+
+    submitButton.disabled = true;
+
+    submitButton.textContent = isEditing
+        ? "Updating..."
+        : "Saving...";
+
+    try {
+
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(patientData)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+
+            message.style.color = "#168b62";
+
+            message.textContent = result.message ||
+                (isEditing
+                    ? "Patient updated successfully!"
+                    : "Patient added successfully!");
+
+            setTimeout(() => {
+                window.location.reload();
+            }, 800);
+
+        } else {
+
+            message.style.color = "#d45c50";
+
+            message.textContent =
+                result.error || "Operation failed.";
+
+            submitButton.disabled = false;
+
+            submitButton.textContent = isEditing
+                ? "Update Patient"
+                : "＋ Add Patient";
+        }
+
+    } catch (error) {
+
+        console.error("Patient save error:", error);
+
+        message.style.color = "#d45c50";
+        message.textContent = "Server connection failed!";
+
+        submitButton.disabled = false;
+
+        submitButton.textContent = isEditing
+            ? "Update Patient"
+            : "＋ Add Patient";
+    }
+
+});
+
+
+// EDIT PATIENT
+document.querySelectorAll(".patient-edit-btn").forEach(button => {
+
+    button.addEventListener("click", function() {
+
+        editingPatientId = this.dataset.id;
+
+        document.getElementById("patient_name").value =
+            this.dataset.name;
+
+        document.getElementById("gender").value =
+            this.dataset.gender;
+
+        document.getElementById("date_of_birth").value =
+            this.dataset.dob;
+
+        document.getElementById("phone").value =
+            this.dataset.phone;
+
+        document.getElementById("email").value =
+            this.dataset.email;
+
+        document.getElementById("address").value =
+            this.dataset.address;
+
+        document.getElementById("formHeading").textContent =
+            "Edit Patient Information";
+
+        document.getElementById("formDescription").textContent =
+            "Update the patient's information and save changes.";
+
+        submitButton.textContent = "Update Patient";
+
+        cancelButton.style.display = "inline-block";
+
+        message.textContent = "";
+
+        document.querySelector(".patient-panel").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    });
+
+});
+
+
+// CANCEL EDIT
+cancelButton.addEventListener("click", function() {
+    resetPatientForm();
+});
+
+
+// DELETE PATIENT
+document.querySelectorAll(".patient-delete-btn").forEach(button => {
+
+    button.addEventListener("click", async function() {
+
+        const patientId = this.dataset.id;
+
+        const confirmed = confirm(
+            `Are you sure you want to delete patient #${patientId}?`
+        );
+
+        if (!confirmed) return;
+
+        this.disabled = true;
+        this.textContent = "Deleting...";
+
+        try {
+
+            const response = await fetch(
+                `/api/patients/${patientId}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            const result = await response.json();
+
+            if (response.ok) {
+
+                alert(
+                    result.message ||
+                    "Patient deleted successfully!"
+                );
+
+                window.location.reload();
+
+            } else {
+
+                alert(
+                    result.error ||
+                    "Could not delete patient."
+                );
+
+                this.disabled = false;
+                this.textContent = "Delete";
+            }
+
+        } catch (error) {
+
+            console.error("Patient delete error:", error);
+
+            alert("Server connection failed!");
+
+            this.disabled = false;
+            this.textContent = "Delete";
+        }
+
+    });
+
+});
+
+
+// SEARCH PATIENT
+document.getElementById("patientSearch")
+.addEventListener("input", function() {
+
+    const searchValue = this.value.toLowerCase();
+
+    const rows = document.querySelectorAll(
+        "#patientTableBody tr"
+    );
+
+    rows.forEach(row => {
+
+        if (row.querySelector(".patient-empty")) {
+            return;
+        }
+
+        const rowText = row.textContent.toLowerCase();
+
+        row.style.display =
+            rowText.includes(searchValue) ? "" : "none";
+
+    });
+
+});
+</script>
+
+{% endblock %}

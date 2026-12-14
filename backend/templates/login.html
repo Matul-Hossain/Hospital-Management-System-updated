@@ -1,0 +1,477 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare | Welcome</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            background: #eef4fb;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* LEFT SECTION */
+
+        .left {
+            width: 52%;
+            background: linear-gradient(145deg, #0875c9, #073b79);
+            color: white;
+            padding: 65px 75px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left::before {
+            content: "";
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 50%;
+            right: -120px;
+            top: -100px;
+        }
+
+        .left::after {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 50%;
+            left: -130px;
+            bottom: -100px;
+        }
+
+        .brand {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 55px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand span {
+            color: #83d7ff;
+        }
+
+        .welcome-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-text .tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            padding: 9px 17px;
+            border-radius: 30px;
+            font-size: 13px;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+        }
+
+        .welcome-text h1 {
+            font-size: 52px;
+            line-height: 1.2;
+            margin-bottom: 22px;
+        }
+
+        .welcome-text h1 span {
+            color: #83d7ff;
+        }
+
+        .welcome-text p {
+            color: #d8eaff;
+            line-height: 1.9;
+            font-size: 16px;
+            max-width: 440px;
+        }
+
+        .medical-card {
+            margin-top: 45px;
+            padding: 20px;
+            max-width: 390px;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 15px;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(8px);
+        }
+
+        .medical-card h3 {
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .medical-card p {
+            font-size: 13px;
+            color: #d8eaff;
+            line-height: 1.7;
+        }
+
+        .footer-left {
+            margin-top: 65px;
+            color: #c4ddf5;
+            font-size: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* RIGHT SECTION */
+
+        .right {
+            width: 48%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 420px;
+            background: white;
+            padding: 45px 40px;
+            border-radius: 22px;
+            box-shadow: 0 15px 50px rgba(25, 67, 115, 0.10);
+        }
+
+        .login-icon {
+            width: 58px;
+            height: 58px;
+            background: #e6f3ff;
+            color: #0875c9;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            margin-bottom: 25px;
+        }
+
+        .login-box h2 {
+            color: #17365f;
+            font-size: 29px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #8794a7;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #34445b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.3s;
+            background: #fbfdff;
+        }
+
+        .input-group input:focus {
+            border-color: #1680d0;
+            box-shadow: 0 0 0 3px rgba(22,128,208,0.10);
+            background: white;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 65px;
+        }
+
+        .show-password {
+            position: absolute;
+            right: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #0875c9;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            width: auto;
+            margin: 0;
+            padding: 5px;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #0875c9, #0753a0);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 7px 18px rgba(8,117,201,0.22);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(8,117,201,0.30);
+        }
+
+        .secure-text {
+            text-align: center;
+            color: #9aa6b5;
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        .secure-text span {
+            color: #1680d0;
+        }
+
+        .copyright {
+            text-align: center;
+            color: #a0aaba;
+            font-size: 11px;
+            margin-top: 25px;
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media(max-width: 850px) {
+            .left {
+                padding: 45px 35px;
+            }
+
+            .welcome-text h1 {
+                font-size: 40px;
+            }
+
+            .right {
+                padding: 20px;
+            }
+
+            .login-box {
+                padding: 35px 25px;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .left {
+                width: 100%;
+                padding: 35px 28px;
+                min-height: 310px;
+            }
+
+            .brand {
+                margin-bottom: 30px;
+            }
+
+            .welcome-text h1 {
+                font-size: 36px;
+            }
+
+            .welcome-text p {
+                font-size: 14px;
+            }
+
+            .medical-card,
+            .footer-left {
+                display: none;
+            }
+
+            .right {
+                width: 100%;
+                padding: 30px 20px;
+            }
+
+            .login-box {
+                max-width: 450px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT WELCOME SECTION -->
+
+    <div class="left">
+
+        <div class="brand">
+            ✚ Medi<span>Care</span>
+        </div>
+
+        <div class="welcome-text">
+
+            <div class="tag">HOSPITAL MANAGEMENT SYSTEM</div>
+
+            <h1>
+                Your Health,<br>
+                <span>Our Priority.</span>
+            </h1>
+
+            <p>
+                Welcome to MediCare Hospital Management System.
+                A smarter and easier way to manage patients,
+                doctors, appointments and healthcare services.
+            </p>
+
+        </div>
+
+        <div class="medical-card">
+            <h3>✚ Quality Healthcare Management</h3>
+            <p>
+                Helping healthcare professionals provide
+                better patient care through efficient management.
+            </p>
+        </div>
+
+        <div class="footer-left">
+            © 2026 MediCare Hospital Management System
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT LOGIN SECTION -->
+
+    <div class="right">
+
+        <div class="login-box">
+
+            <div class="login-icon">✚</div>
+
+            <h2>Welcome Back!</h2>
+
+            <p class="subtitle">
+                Sign in to access your hospital dashboard.
+                {% if error %}
+<p style="color: #dc3545; background: #fff0f0;
+padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+    {{ error }}
+</p>
+{% endif %}
+            </p>
+
+
+            <form method="POST" action="/login">
+
+
+                <div class="input-group">
+                    <label for="username">Username / User ID</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username or ID"
+                        required
+                    >
+                </div>
+
+                <div class="input-group">
+
+                    <label for="password">Password</label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="show-password"
+                            onclick="togglePassword()"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button type="submit" class="login-btn">
+                    Sign In →
+                </button>
+
+            </form>
+
+            <div class="secure-text">
+                <span>🔒</span> Secure Hospital Management Portal
+            </div>
+
+            <div class="copyright">
+                © 2026 MediCare. All Rights Reserved.
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    function togglePassword() {
+        const password = document.getElementById("password");
+        const button = document.querySelector(".show-password");
+
+        if (password.type === "password") {
+            password.type = "text";
+            button.textContent = "Hide";
+        } else {
+            password.type = "password";
+            button.textContent = "Show";
+        }
+    }
+</script>
+
+</body>
+</html>

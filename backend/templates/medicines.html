@@ -1,0 +1,953 @@
+
+{% extends "base.html" %}
+
+{% block title %}Medicines{% endblock %}
+{% block heading %}Medicine Management{% endblock %}
+
+{% block content %}
+
+<style>
+/* ================= MEDICINE PAGE THEME ================= */
+
+.medicine-page {
+    --navy: #173b67;
+    --blue: #2878c7;
+    --teal: #0d9488;
+    --purple: #7654c8;
+    --orange: #ed9b37;
+    --red: #df5265;
+    --dark: #26364b;
+    --muted: #8190a5;
+    --border: #e7edf5;
+    color: var(--dark);
+    padding: 8px 2px 25px;
+}
+
+.medicine-page * {
+    box-sizing: border-box;
+}
+
+.medicine-page .medicine-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.medicine-page .heading-info h2 {
+    font-size: 25px;
+    font-weight: 800;
+    color: #173b67;
+    margin: 0 0 7px;
+}
+
+.medicine-page .heading-info p {
+    color: #8190a5;
+    font-size: 13px;
+    margin: 0;
+}
+
+.medicine-page .add-medicine-btn {
+    border: none;
+    border-radius: 11px;
+    padding: 12px 21px;
+    background: linear-gradient(135deg, #1768b4, #2596d2);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(37, 124, 194, .22);
+    transition: .25s;
+}
+
+.medicine-page .add-medicine-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 20px rgba(37, 124, 194, .3);
+}
+
+/* ================= STATISTICS ================= */
+
+.medicine-page .medicine-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.medicine-page .stat-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 145px;
+    padding: 23px;
+    border-radius: 17px;
+    color: white;
+    box-shadow: 0 7px 18px rgba(30, 60, 100, .10);
+    transition: .25s;
+}
+
+.medicine-page .stat-card:hover {
+    transform: translateY(-4px);
+}
+
+.medicine-page .stat-card.total {
+    background: linear-gradient(130deg, #1765ad, #3498db);
+}
+
+.medicine-page .stat-card.low {
+    background: linear-gradient(130deg, #d68a28, #f4b84e);
+}
+
+.medicine-page .stat-card.out {
+    background: linear-gradient(130deg, #ce4059, #ef7181);
+}
+
+.medicine-page .stat-card::after {
+    content: "";
+    position: absolute;
+    width: 125px;
+    height: 125px;
+    border: 20px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+    right: -32px;
+    top: -38px;
+}
+
+.medicine-page .stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.medicine-page .stat-label {
+    font-size: 13px;
+    font-weight: 600;
+    opacity: .95;
+}
+
+.medicine-page .stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255,255,255,.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 21px;
+}
+
+.medicine-page .stat-number {
+    font-size: 34px;
+    font-weight: 800;
+    margin-top: 13px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ================= MAIN INVENTORY PANEL ================= */
+
+.medicine-page .inventory-panel {
+    background: white;
+    border: 1px solid #e9eef5;
+    border-radius: 17px;
+    box-shadow: 0 5px 22px rgba(30, 60, 100, .055);
+    overflow: hidden;
+}
+
+.medicine-page .inventory-top {
+    padding: 22px 23px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.medicine-page .inventory-title h3 {
+    font-size: 17px;
+    font-weight: 800;
+    color: #263f60;
+    margin: 0 0 5px;
+}
+
+.medicine-page .inventory-title p {
+    color: #91a0b2;
+    font-size: 12px;
+    margin: 0;
+}
+
+.medicine-page .search-box {
+    position: relative;
+    width: 290px;
+    max-width: 100%;
+}
+
+.medicine-page .search-box span {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    color: #8b9bb0;
+}
+
+.medicine-page .search-box input {
+    width: 100%;
+    height: 43px;
+    border: 1px solid #e2eaf3;
+    border-radius: 10px;
+    padding: 0 13px 0 38px;
+    background: #f8fafd;
+    color: #26364b;
+    font-size: 12px;
+    outline: none;
+    transition: .2s;
+}
+
+.medicine-page .search-box input:focus {
+    border-color: #3994d0;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(57,148,208,.10);
+}
+
+/* ================= TABLE ================= */
+
+.medicine-page .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.medicine-page table {
+    width: 100%;
+    min-width: 800px;
+    border-collapse: collapse;
+}
+
+.medicine-page table thead {
+    background: #f4f7fb;
+}
+
+.medicine-page table th {
+    padding: 15px 16px;
+    color: #63758d;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #e8edf4;
+}
+
+.medicine-page table td {
+    padding: 15px 16px;
+    color: #50627a;
+    font-size: 12px;
+    border-bottom: 1px solid #edf1f6;
+    vertical-align: middle;
+}
+
+.medicine-page table tbody tr {
+    transition: .2s;
+}
+
+.medicine-page table tbody tr:hover {
+    background: #f5faff;
+}
+
+.medicine-page table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.medicine-page .medicine-id {
+    color: #8998aa;
+    font-weight: 700;
+}
+
+.medicine-page .medicine-name {
+    color: #24466d;
+    font-weight: 750;
+}
+
+.medicine-page .manufacturer-name {
+    color: #8190a5;
+}
+
+.medicine-page .medicine-price {
+    color: #0d9488;
+    font-weight: 800;
+}
+
+.medicine-page .stock-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.medicine-page .stock-good {
+    color: #07856d;
+    background: #e1f7f0;
+}
+
+.medicine-page .stock-low {
+    color: #b77814;
+    background: #fff3d9;
+}
+
+.medicine-page .stock-out {
+    color: #cf4057;
+    background: #ffe7eb;
+}
+
+.medicine-page .expiry-date {
+    color: #71839a;
+    font-weight: 600;
+}
+
+.medicine-page .action-buttons {
+    display: flex;
+    gap: 7px;
+}
+
+.medicine-page .action-btn {
+    border: none;
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.medicine-page .edit-btn {
+    background: #e5f1ff;
+    color: #2878c7;
+}
+
+.medicine-page .edit-btn:hover {
+    background: #2878c7;
+    color: white;
+}
+
+.medicine-page .delete-btn {
+    background: #ffeaed;
+    color: #d64d62;
+}
+
+.medicine-page .delete-btn:hover {
+    background: #d64d62;
+    color: white;
+}
+
+.medicine-page .empty-row {
+    text-align: center;
+    padding: 35px !important;
+    color: #91a0b2 !important;
+}
+
+/* ================= MODAL ================= */
+
+.medicine-page .medicine-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(14, 30, 52, .58);
+    backdrop-filter: blur(5px);
+    padding: 25px 15px;
+    overflow-y: auto;
+}
+
+.medicine-page .modal-content {
+    max-width: 540px;
+    width: 100%;
+    margin: 30px auto;
+    background: white;
+    border-radius: 19px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    animation: medicineModalIn .25s ease;
+}
+
+@keyframes medicineModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.medicine-page .modal-header {
+    padding: 23px 25px;
+    background: linear-gradient(120deg, #173b67, #287fc0);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.medicine-page .modal-header h2 {
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.medicine-page .modal-header p {
+    font-size: 11px;
+    opacity: .8;
+    margin: 5px 0 0;
+}
+
+.medicine-page .modal-close {
+    border: none;
+    background: rgba(255,255,255,.18);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.medicine-page .modal-body {
+    padding: 25px;
+}
+
+.medicine-page .form-group {
+    margin-bottom: 17px;
+}
+
+.medicine-page .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 750;
+    color: #405775;
+    margin-bottom: 7px;
+}
+
+.medicine-page .form-group input {
+    width: 100%;
+    height: 43px;
+    border: 1px solid #dfe7f0;
+    border-radius: 9px;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #34465e;
+    background: #fbfcfe;
+    outline: none;
+    transition: .2s;
+}
+
+.medicine-page .form-group input:focus {
+    border-color: #328bc8;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(50,139,200,.10);
+}
+
+.medicine-page .form-hint {
+    color: #95a2b2;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.medicine-page .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 8px;
+}
+
+.medicine-page .save-btn,
+.medicine-page .cancel-btn {
+    border: none;
+    padding: 11px 20px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.medicine-page .save-btn {
+    color: white;
+    background: linear-gradient(120deg, #1676b9, #239cba);
+}
+
+.medicine-page .save-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 13px rgba(35,156,186,.25);
+}
+
+.medicine-page .cancel-btn {
+    background: #edf1f6;
+    color: #60728a;
+}
+
+.medicine-page .cancel-btn:hover {
+    background: #dfe6ef;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width: 768px) {
+    .medicine-page .medicine-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .medicine-page .stat-card {
+        min-height: 120px;
+    }
+
+    .medicine-page .inventory-top {
+        align-items: stretch;
+    }
+
+    .medicine-page .search-box {
+        width: 100%;
+    }
+
+    .medicine-page .heading-info h2 {
+        font-size: 21px;
+    }
+}
+
+@media(max-width: 480px) {
+    .medicine-page .medicine-heading {
+        align-items: stretch;
+    }
+
+    .medicine-page .add-medicine-btn {
+        width: 100%;
+    }
+
+    .medicine-page .modal-body {
+        padding: 18px;
+    }
+}
+</style>
+
+
+<div class="medicine-page">
+
+    <!-- PAGE HEADER -->
+    <div class="medicine-heading">
+        <div class="heading-info">
+            <h2>Medicine Inventory</h2>
+            <p>Manage medicines, prices and available stock.</p>
+        </div>
+
+        <button class="add-medicine-btn" onclick="openMedicineForm()">
+            ＋ Add New Medicine
+        </button>
+    </div>
+
+
+    <!-- STATISTICS -->
+    <div class="medicine-stats">
+
+        <div class="stat-card total">
+            <div class="stat-top">
+                <span class="stat-label">Total Medicines</span>
+                <div class="stat-icon">💊</div>
+            </div>
+            <div class="stat-number" id="totalMedicines">0</div>
+        </div>
+
+        <div class="stat-card low">
+            <div class="stat-top">
+                <span class="stat-label">Low Stock Medicines</span>
+                <div class="stat-icon">⚠️</div>
+            </div>
+            <div class="stat-number" id="lowStockMedicines">0</div>
+        </div>
+
+        <div class="stat-card out">
+            <div class="stat-top">
+                <span class="stat-label">Out of Stock</span>
+                <div class="stat-icon">📦</div>
+            </div>
+            <div class="stat-number" id="outOfStockMedicines">0</div>
+        </div>
+
+    </div>
+
+
+    <!-- INVENTORY TABLE -->
+    <div class="inventory-panel">
+
+        <div class="inventory-top">
+
+            <div class="inventory-title">
+                <h3>Medicine Records</h3>
+                <p>View and manage all available medicines</p>
+            </div>
+
+            <div class="search-box">
+                <span>⌕</span>
+                <input
+                    type="text"
+                    id="medicineSearch"
+                    placeholder="Search medicine or manufacturer..."
+                >
+            </div>
+
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Medicine</th>
+                        <th>Manufacturer</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Expiry Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="medicineTable">
+                    <tr>
+                        <td colspan="7" class="empty-row">
+                            Loading medicines...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+
+    <!-- ADD / EDIT MEDICINE MODAL -->
+    <div id="medicineModal" class="medicine-modal">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div>
+                    <h2 id="medicineModalTitle">Add Medicine</h2>
+                    <p>Enter medicine information below</p>
+                </div>
+
+                <button type="button"
+                        class="modal-close"
+                        onclick="closeMedicineForm()">
+                    ×
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <form id="medicineForm">
+
+                    <input type="hidden" id="medicineId">
+
+                    <div class="form-group">
+                        <label>Medicine Name *</label>
+                        <input
+                            type="text"
+                            id="medicineName"
+                            placeholder="Enter medicine name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Manufacturer</label>
+                        <input
+                            type="text"
+                            id="medicineManufacturer"
+                            placeholder="Enter manufacturer name"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price (৳) *</label>
+                        <input
+                            type="number"
+                            id="medicinePrice"
+                            min="0"
+                            step="0.01"
+                            placeholder="Enter medicine price"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Stock Quantity</label>
+                        <input
+                            type="number"
+                            id="medicineStock"
+                            min="0"
+                            value="0"
+                            placeholder="Enter available quantity"
+                        >
+                        <div class="form-hint">
+                            Enter the current available stock quantity.
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Expiry Date</label>
+                        <input
+                            type="date"
+                            id="medicineExpiry"
+                        >
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="cancel-btn"
+                                onclick="closeMedicineForm()">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="save-btn">
+                            Save Medicine
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+
+let medicineRecords = [];
+
+async function loadMedicines() {
+    try {
+        const response = await fetch('/api/medicines');
+
+        if (!response.ok) throw new Error('Could not load medicines');
+
+        medicineRecords = await response.json();
+
+        document.getElementById('totalMedicines').textContent =
+            medicineRecords.length;
+
+        document.getElementById('lowStockMedicines').textContent =
+            medicineRecords.filter(m => Number(m.stock_quantity) > 0 &&
+                                        Number(m.stock_quantity) <= 10).length;
+
+        document.getElementById('outOfStockMedicines').textContent =
+            medicineRecords.filter(m => Number(m.stock_quantity) === 0).length;
+
+        displayMedicines(medicineRecords);
+
+    } catch (error) {
+        document.getElementById('medicineTable').innerHTML =
+            `<tr><td colspan="7" class="empty-row">${escapeMedicineText(error.message)}</td></tr>`;
+    }
+}
+
+
+function escapeMedicineText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[char]);
+}
+
+
+function displayMedicines(records) {
+    const table = document.getElementById('medicineTable');
+
+    if (!records.length) {
+        table.innerHTML =
+            '<tr><td colspan="7" class="empty-row">No medicines found.</td></tr>';
+        return;
+    }
+
+    table.innerHTML = records.map(m => {
+
+        const stock = Number(m.stock_quantity ?? 0);
+
+        let stockClass = 'stock-good';
+        let stockText = stock + ' Available';
+
+        if (stock === 0) {
+            stockClass = 'stock-out';
+            stockText = 'Out of Stock';
+        } else if (stock <= 10) {
+            stockClass = 'stock-low';
+            stockText = stock + ' Low Stock';
+        }
+
+        return `
+        <tr>
+            <td class="medicine-id">#${escapeMedicineText(m.medicine_id)}</td>
+
+            <td class="medicine-name">
+                ${escapeMedicineText(m.medicine_name)}
+            </td>
+
+            <td class="manufacturer-name">
+                ${escapeMedicineText(m.manufacturer || '-')}
+            </td>
+
+            <td class="medicine-price">
+                ৳${Number(m.price).toFixed(2)}
+            </td>
+
+            <td>
+                <span class="stock-badge ${stockClass}">
+                    ${escapeMedicineText(stockText)}
+                </span>
+            </td>
+
+            <td class="expiry-date">
+                ${escapeMedicineText(m.expiry_date || '-')}
+            </td>
+
+            <td>
+                <div class="action-buttons">
+                    <button class="action-btn edit-btn"
+                        onclick="editMedicine(${m.medicine_id})">
+                        ✎ Edit
+                    </button>
+
+                    <button class="action-btn delete-btn"
+                        onclick="deleteMedicine(${m.medicine_id})">
+                        🗑 Delete
+                    </button>
+                </div>
+            </td>
+        </tr>
+        `;
+    }).join('');
+}
+
+
+function openMedicineForm() {
+    document.getElementById('medicineForm').reset();
+    document.getElementById('medicineId').value = '';
+    document.getElementById('medicineStock').value = 0;
+
+    document.getElementById('medicineModalTitle').textContent =
+        'Add Medicine';
+
+    document.getElementById('medicineModal').style.display = 'block';
+}
+
+
+function closeMedicineForm() {
+    document.getElementById('medicineModal').style.display = 'none';
+}
+
+
+function editMedicine(id) {
+    const m = medicineRecords.find(item => item.medicine_id === id);
+
+    if (!m) return;
+
+    document.getElementById('medicineId').value = m.medicine_id;
+    document.getElementById('medicineName').value = m.medicine_name;
+    document.getElementById('medicineManufacturer').value = m.manufacturer || '';
+    document.getElementById('medicinePrice').value = m.price;
+    document.getElementById('medicineStock').value = m.stock_quantity ?? 0;
+    document.getElementById('medicineExpiry').value = m.expiry_date || '';
+
+    document.getElementById('medicineModalTitle').textContent =
+        'Edit Medicine';
+
+    document.getElementById('medicineModal').style.display = 'block';
+}
+
+
+document.getElementById('medicineForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const id = document.getElementById('medicineId').value;
+
+    const data = {
+        medicine_name: document.getElementById('medicineName').value.trim(),
+        manufacturer: document.getElementById('medicineManufacturer').value.trim(),
+        price: document.getElementById('medicinePrice').value,
+        stock_quantity: document.getElementById('medicineStock').value || 0,
+        expiry_date: document.getElementById('medicineExpiry').value
+    };
+
+    try {
+        const response = await fetch(
+            id ? `/api/medicines/${id}` : '/api/medicines',
+            {
+                method: id ? 'PUT' : 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.error || 'Operation failed');
+
+        alert(result.message);
+        closeMedicineForm();
+        loadMedicines();
+
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
+
+async function deleteMedicine(id) {
+    if (!confirm('Are you sure you want to delete this medicine?')) return;
+
+    try {
+        const response = await fetch(`/api/medicines/${id}`, {
+            method: 'DELETE'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) throw new Error(result.error || 'Delete failed');
+
+        alert(result.message);
+        loadMedicines();
+
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+document.getElementById('medicineSearch').addEventListener('input', function() {
+    const search = this.value.toLowerCase();
+
+    const filtered = medicineRecords.filter(m =>
+        String(m.medicine_name).toLowerCase().includes(search) ||
+        String(m.manufacturer || '').toLowerCase().includes(search)
+    );
+
+    displayMedicines(filtered);
+});
+
+
+loadMedicines();
+
+</script>
+
+{% endblock %}

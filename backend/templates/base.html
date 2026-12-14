@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare | {% block title %}Hospital Management{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #101b3c;
+            --navy-light: #1b2b55;
+            --purple: #7047eb;
+            --purple-light: #8c68ff;
+            --teal: #08b9a5;
+            --blue: #2685f7;
+            --orange: #ff914d;
+            --pink: #ed5c9b;
+            --green: #16b978;
+            --red: #ed5263;
+            --text-dark: #192747;
+            --text-muted: #71809c;
+            --page-bg: #f0f3fb;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background:
+                radial-gradient(circle at 85% 10%, rgba(112,71,235,.10), transparent 27%),
+                radial-gradient(circle at 15% 90%, rgba(8,185,165,.09), transparent 28%),
+                #f0f3fb !important;
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            background: linear-gradient(175deg, #101b3c 0%, #182b58 55%, #243c70 100%) !important;
+            color: white !important;
+            box-shadow: 8px 0 35px rgba(16,27,60,.18);
+            border-right: 1px solid rgba(255,255,255,.08);
+        }
+
+        .brand {
+            color: #ffffff !important;
+            font-size: 27px !important;
+            font-weight: 900 !important;
+            letter-spacing: -.8px;
+            padding: 25px 20px !important;
+        }
+
+        .brand span {
+            color: #19ddc1 !important;
+        }
+
+        .menu-title {
+            color: #8fa5d0 !important;
+            font-size: 11px !important;
+            font-weight: 800 !important;
+            letter-spacing: 2px;
+            padding: 20px 23px 12px !important;
+        }
+
+        .menu {
+            padding: 0 12px !important;
+        }
+
+        .menu a {
+            display: flex !important;
+            align-items: center;
+            gap: 13px;
+            color: #c3cee5 !important;
+            border-radius: 12px !important;
+            margin: 7px 0 !important;
+            padding: 13px 15px !important;
+            font-weight: 600 !important;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all .25s ease;
+            border: 1px solid transparent;
+        }
+
+        .menu a:hover {
+            color: #ffffff !important;
+            background: linear-gradient(100deg, #7047eb, #8b61f5) !important;
+            transform: translateX(5px);
+            box-shadow: 0 7px 20px rgba(112,71,235,.30);
+        }
+
+        .menu a.active {
+            color: #ffffff !important;
+            background: linear-gradient(105deg, #7047eb, #8d62fa) !important;
+            border: 1px solid rgba(255,255,255,.15);
+            box-shadow: 0 8px 22px rgba(112,71,235,.35);
+        }
+
+        .menu-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 31px;
+            height: 31px;
+            min-width: 31px;
+            border-radius: 9px;
+            background: rgba(255,255,255,.12);
+            color: #ffffff !important;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .menu a:hover .menu-icon,
+        .menu a.active .menu-icon {
+            background: rgba(255,255,255,.22);
+        }
+
+        /* ================= LOGOUT ================= */
+
+        .sidebar-bottom {
+            padding: 15px !important;
+        }
+
+        .logout-link {
+            display: block !important;
+            text-align: center;
+            padding: 13px !important;
+            border-radius: 12px !important;
+            background: linear-gradient(100deg, #ed5263, #fa765c) !important;
+            color: white !important;
+            font-weight: 800 !important;
+            text-decoration: none;
+            box-shadow: 0 6px 18px rgba(237,82,99,.25);
+            transition: .25s ease;
+        }
+
+        .logout-link:hover {
+            background: linear-gradient(100deg, #d93850, #ed5263) !important;
+            transform: translateY(-3px);
+            box-shadow: 0 9px 23px rgba(237,82,99,.35);
+        }
+
+        /* ================= MAIN CONTENT ================= */
+
+        .main {
+            background: transparent !important;
+            min-height: 100vh;
+        }
+
+        /* ================= TOP HEADER ================= */
+
+        .topbar {
+            background: linear-gradient(110deg, #ffffff 0%, #f5f3ff 55%, #effbff 100%) !important;
+            border-bottom: 1px solid #e3e8f4 !important;
+            box-shadow: 0 5px 25px rgba(25,39,71,.06);
+            padding: 20px 30px !important;
+            position: relative;
+        }
+
+        .topbar h1 {
+            color: #17264b !important;
+            font-size: 25px !important;
+            font-weight: 900 !important;
+            letter-spacing: -.7px;
+        }
+
+        .topbar-subtitle {
+            color: #7887a5 !important;
+            font-size: 12px !important;
+            font-weight: 600;
+            margin-top: 5px !important;
+        }
+
+        /* ================= ADMIN PROFILE ================= */
+
+        .admin {
+            display: flex !important;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(120deg, #ffffff, #eeeaff) !important;
+            border: 1px solid #e4ddff !important;
+            padding: 9px 16px !important;
+            border-radius: 14px !important;
+            color: #24345c !important;
+            font-weight: 800 !important;
+            box-shadow: 0 5px 15px rgba(112,71,235,.08);
+        }
+
+        .admin-avatar {
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            width: 42px !important;
+            height: 42px !important;
+            min-width: 42px;
+            border-radius: 13px !important;
+            background: linear-gradient(135deg, #7047eb, #a17aff) !important;
+            color: white !important;
+            font-size: 18px !important;
+            font-weight: 900 !important;
+            box-shadow: 0 5px 14px rgba(112,71,235,.30);
+        }
+
+        .admin small {
+            color: #8a75d5 !important;
+            font-weight: 700;
+        }
+
+        /* ================= GLOBAL BUTTONS ================= */
+
+        button,
+        input[type="submit"],
+        input[type="button"],
+        .btn {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700 !important;
+            transition: all .25s ease !important;
+            cursor: pointer;
+        }
+
+        button:hover,
+        input[type="submit"]:hover,
+        input[type="button"]:hover,
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 7px 17px rgba(35,55,100,.18);
+        }
+
+        /* ================= GLOBAL FORM ELEMENTS ================= */
+
+        input,
+        select,
+        textarea {
+            font-family: 'Inter', sans-serif !important;
+            border-radius: 9px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #7047eb !important;
+            box-shadow: 0 0 0 3px rgba(112,71,235,.13) !important;
+        }
+
+        /* ================= TABLE DESIGN ================= */
+
+        table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        table thead th {
+            background: linear-gradient(100deg, #17264b, #344b80) !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+        }
+
+        table tbody tr {
+            transition: background .2s ease;
+        }
+
+        table tbody tr:hover {
+            background: #f0edff !important;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 768px) {
+            .topbar {
+                padding: 15px !important;
+            }
+
+            .topbar h1 {
+                font-size: 20px !important;
+            }
+
+            .admin {
+                padding: 7px 10px !important;
+            }
+
+            .admin-avatar {
+                width: 35px !important;
+                height: 35px !important;
+                min-width: 35px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">✚ Medi<span>Care</span></div>
+
+    <div class="menu-title">MAIN MENU</div>
+
+    <nav class="menu">
+        <a href="/dashboard" class="{{ 'active' if request.path == '/dashboard' else '' }}">
+            <span class="menu-icon">▦</span> Dashboard
+        </a>
+
+        <a href="/patients" class="{{ 'active' if request.path == '/patients' else '' }}">
+            <span class="menu-icon">♙</span> Patients
+        </a>
+
+        <a href="/doctors" class="{{ 'active' if request.path == '/doctors' else '' }}">
+            <span class="menu-icon">✚</span> Doctors
+        </a>
+
+        <a href="/appointments" class="{{ 'active' if request.path == '/appointments' else '' }}">
+            <span class="menu-icon">▣</span> Appointments
+        </a>
+
+        <a href="/prescriptions" class="{{ 'active' if request.path == '/prescriptions' else '' }}">
+            <span class="menu-icon">▤</span> Prescriptions
+        </a>
+
+        <a href="/medicines" class="{{ 'active' if request.path == '/medicines' else '' }}">
+            <span class="menu-icon">💊</span> Medicines
+        </a>
+
+        <a href="/billing" class="{{ 'active' if request.path == '/billing' else '' }}">
+            <span class="menu-icon">৳</span> Billing & Payments
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="/logout" class="logout-link">↪ &nbsp; Logout</a>
+    </div>
+
+</aside>
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>{% block heading %}Dashboard{% endblock %}</h1>
+            <p class="topbar-subtitle">MediCare Hospital Management System</p>
+        </div>
+
+        <div class="topbar-right">
+            <div class="admin">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <div>{{ session.get('username', 'Administrator') }}</div>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {% block content %}{% endblock %}
+
+</main>
+
+</body>
+</html>

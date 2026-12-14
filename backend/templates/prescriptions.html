@@ -1,0 +1,865 @@
+
+{% extends "base.html" %}
+
+{% block title %}Prescriptions{% endblock %}
+{% block heading %}Prescription Management{% endblock %}
+
+{% block content %}
+
+<style>
+.prescription-page {
+    --primary: #1764b1;
+    --primary-dark: #104d8b;
+    --teal: #12b8a6;
+    --light-blue: #eaf3ff;
+    --text-dark: #17365c;
+    --text-muted: #718096;
+    --border: #e5edf6;
+    color: var(--text-dark);
+}
+
+.prescription-page * {
+    box-sizing: border-box;
+}
+
+.prescription-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.prescription-stat {
+    padding: 23px;
+    border-radius: 16px;
+    color: white;
+    box-shadow: 0 8px 22px rgba(30, 70, 120, .12);
+}
+
+.prescription-stat:nth-child(1) {
+    background: linear-gradient(135deg, #1764b1, #3889dc);
+}
+
+.prescription-stat:nth-child(2) {
+    background: linear-gradient(135deg, #0eaaa0, #36c7b5);
+}
+
+.prescription-stat:nth-child(3) {
+    background: linear-gradient(135deg, #5366c9, #8293ee);
+}
+
+.prescription-stat small {
+    display: block;
+    font-size: 13px;
+    opacity: .9;
+    margin-bottom: 10px;
+}
+
+.prescription-stat h2 {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.prescription-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 17px;
+    padding: 23px;
+    box-shadow: 0 5px 20px rgba(20, 60, 100, .05);
+}
+
+.prescription-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.prescription-toolbar h3 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.prescription-search {
+    min-width: 240px;
+    max-width: 350px;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 14px;
+    outline: none;
+}
+
+.prescription-search:focus,
+.prescription-form input:focus,
+.prescription-form select:focus,
+.prescription-form textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(23, 100, 177, .1);
+}
+
+.prescription-btn {
+    border: none;
+    padding: 11px 18px;
+    border-radius: 9px;
+    color: white;
+    background: linear-gradient(135deg, #1764b1, #12b8a6);
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.prescription-btn:hover {
+    transform: translateY(-1px);
+    opacity: .92;
+}
+
+.prescription-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.prescription-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.prescription-table th {
+    background: #f0f6fd;
+    color: #31577e;
+    padding: 14px 12px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.prescription-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf1f6;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.prescription-table tr:hover td {
+    background: #f9fcff;
+}
+
+.prescription-action {
+    border: none;
+    padding: 7px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    margin-right: 4px;
+}
+
+.prescription-edit {
+    background: #e5f1ff;
+    color: #1764b1;
+}
+
+.prescription-delete {
+    background: #ffe9e9;
+    color: #d33c3c;
+}
+
+.prescription-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 35, 60, .58);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+}
+
+.prescription-modal.active {
+    display: flex;
+}
+
+.prescription-modal-content {
+    width: 100%;
+    max-width: 590px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 17px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .2);
+}
+
+.prescription-modal-header {
+    padding: 20px 24px;
+    color: white;
+    background: linear-gradient(135deg, #1764b1, #12b8a6);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.prescription-modal-header h3 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.prescription-close {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+}
+
+.prescription-form {
+    padding: 24px;
+}
+
+.prescription-form label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #31577e;
+}
+
+.prescription-form input,
+.prescription-form select,
+.prescription-form textarea {
+    width: 100%;
+    border: 1px solid #dce6f0;
+    border-radius: 9px;
+    padding: 11px 12px;
+    margin-bottom: 17px;
+    outline: none;
+    font-size: 14px;
+    background: white;
+}
+
+.prescription-form textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.prescription-form-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 5px;
+}
+
+.prescription-cancel {
+    background: #edf1f6;
+    color: #43566b;
+    border: none;
+    border-radius: 9px;
+    padding: 11px 18px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.prescription-message {
+    display: none;
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.prescription-message.success {
+    display: block;
+    background: #e6f8ef;
+    color: #16804b;
+}
+
+.prescription-message.error {
+    display: block;
+    background: #fff0f0;
+    color: #c03939;
+}
+
+.prescription-empty {
+    text-align: center;
+    padding: 35px;
+    color: #8292a5;
+}
+
+@media(max-width: 700px) {
+    .prescription-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .prescription-toolbar {
+        align-items: stretch;
+    }
+
+    .prescription-search {
+        max-width: none;
+    }
+
+    .prescription-toolbar .prescription-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="prescription-page">
+
+    <div class="prescription-stats">
+
+        <div class="prescription-stat">
+            <small>Total Prescriptions</small>
+            <h2 id="totalPrescriptions">0</h2>
+        </div>
+
+        <div class="prescription-stat">
+            <small>Appointments Available</small>
+            <h2 id="availableAppointments">0</h2>
+        </div>
+
+        <div class="prescription-stat">
+            <small>Prescription Records</small>
+            <h2 id="prescriptionRecords">0</h2>
+        </div>
+
+    </div>
+
+    <div class="prescription-panel">
+
+        <div class="prescription-toolbar">
+
+            <h3>Prescription Records</h3>
+
+            <input
+                type="text"
+                id="prescriptionSearch"
+                class="prescription-search"
+                placeholder="Search patient, doctor or diagnosis..."
+            >
+
+            <button class="prescription-btn" onclick="openPrescriptionModal()">
+                + New Prescription
+            </button>
+
+        </div>
+
+        <div id="prescriptionMessage" class="prescription-message"></div>
+
+        <div class="prescription-table-wrap">
+
+            <table class="prescription-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Diagnosis</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="prescriptionTableBody">
+                    <tr>
+                        <td colspan="6" class="prescription-empty">
+                            Loading prescriptions...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ADD / UPDATE MODAL -->
+
+<div class="prescription-modal" id="prescriptionModal">
+
+    <div class="prescription-modal-content">
+
+        <div class="prescription-modal-header">
+
+            <h3 id="prescriptionModalTitle">Add New Prescription</h3>
+
+            <button class="prescription-close" onclick="closePrescriptionModal()">
+                &times;
+            </button>
+
+        </div>
+
+        <form class="prescription-form" id="prescriptionForm">
+
+            <input type="hidden" id="prescriptionId">
+
+            <div>
+                <label for="appointmentId">Appointment *</label>
+
+                <select id="appointmentId" required>
+                    <option value="">Select Appointment</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="diagnosis">Diagnosis *</label>
+
+                <input
+                    type="text"
+                    id="diagnosis"
+                    placeholder="Enter diagnosis"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="prescriptionNotes">Notes</label>
+
+                <textarea
+                    id="prescriptionNotes"
+                    placeholder="Enter prescription notes or instructions..."
+                ></textarea>
+            </div>
+
+            <div class="prescription-form-buttons">
+
+                <button
+                    type="button"
+                    class="prescription-cancel"
+                    onclick="closePrescriptionModal()"
+                >
+                    Cancel
+                </button>
+
+                <button type="submit" class="prescription-btn" id="prescriptionSubmitBtn">
+                    Save Prescription
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<script>
+let allPrescriptions = [];
+let allAppointments = [];
+
+const prescriptionApi = "/api/prescriptions";
+const appointmentApi = "/api/appointments";
+
+
+function escapePrescriptionText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+}
+
+
+function showPrescriptionMessage(message, type = "success") {
+    const box = document.getElementById("prescriptionMessage");
+
+    box.textContent = message;
+    box.className = "prescription-message " + type;
+
+    window.setTimeout(() => {
+        box.style.display = "none";
+        box.className = "prescription-message";
+    }, 3500);
+
+    box.style.display = "block";
+}
+
+
+async function loadAppointments() {
+    const select = document.getElementById("appointmentId");
+
+    try {
+        const response = await fetch(appointmentApi);
+
+        if (!response.ok) {
+            throw new Error("Could not load appointments.");
+        }
+
+        const data = await response.json();
+
+        allAppointments = Array.isArray(data)
+            ? data
+            : (data.appointments || []);
+
+        document.getElementById("availableAppointments").textContent =
+            allAppointments.length;
+
+        select.innerHTML = '<option value="">Select Appointment</option>';
+
+        allAppointments.forEach(appointment => {
+
+            const option = document.createElement("option");
+
+            option.value = appointment.appointment_id;
+
+            const patient = appointment.patient_name || "Unknown Patient";
+            const doctor = appointment.doctor_name || "Unknown Doctor";
+            const date = appointment.appointment_date || "";
+
+            option.textContent =
+                `#${appointment.appointment_id} - ${patient} | ${doctor} | ${date}`;
+
+            select.appendChild(option);
+
+        });
+
+    } catch (error) {
+        console.error("Appointment loading error:", error);
+        select.innerHTML = '<option value="">Unable to load appointments</option>';
+    }
+}
+
+
+async function loadPrescriptions() {
+
+    const tbody = document.getElementById("prescriptionTableBody");
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="6" class="prescription-empty">Loading...</td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch(prescriptionApi);
+
+        if (!response.ok) {
+            throw new Error("Unable to load prescriptions.");
+        }
+
+        const data = await response.json();
+
+        allPrescriptions = Array.isArray(data)
+            ? data
+            : (data.prescriptions || []);
+
+        document.getElementById("totalPrescriptions").textContent =
+            allPrescriptions.length;
+
+        document.getElementById("prescriptionRecords").textContent =
+            allPrescriptions.length;
+
+        renderPrescriptions(allPrescriptions);
+
+    } catch (error) {
+
+        console.error("Prescription loading error:", error);
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="prescription-empty">
+                    Unable to load prescriptions. Check the backend API.
+                </td>
+            </tr>
+        `;
+
+    }
+}
+
+
+function renderPrescriptions(records) {
+
+    const tbody = document.getElementById("prescriptionTableBody");
+
+    if (!records.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="prescription-empty">
+                    No prescription records found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = records.map(p => {
+
+        const date = p.prescription_date
+            ? String(p.prescription_date).split("T")[0].split(" ")[0]
+            : "N/A";
+
+        return `
+            <tr>
+                <td>#${escapePrescriptionText(p.prescription_id)}</td>
+
+                <td>
+                    <strong>${escapePrescriptionText(p.patient_name || "N/A")}</strong>
+                </td>
+
+                <td>${escapePrescriptionText(p.doctor_name || "N/A")}</td>
+
+                <td>${escapePrescriptionText(p.diagnosis || "N/A")}</td>
+
+                <td>${escapePrescriptionText(date)}</td>
+
+                <td>
+                    <button
+                        class="prescription-action prescription-edit"
+                        onclick="editPrescription(${Number(p.prescription_id)})"
+                    >
+                        Edit
+                    </button>
+
+                    <button
+                        class="prescription-action prescription-delete"
+                        onclick="deletePrescription(${Number(p.prescription_id)})"
+                    >
+                        Delete
+                    </button>
+                </td>
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+function openPrescriptionModal() {
+
+    document.getElementById("prescriptionForm").reset();
+
+    document.getElementById("prescriptionId").value = "";
+
+    document.getElementById("prescriptionModalTitle").textContent =
+        "Add New Prescription";
+
+    document.getElementById("prescriptionSubmitBtn").textContent =
+        "Save Prescription";
+
+    document.getElementById("prescriptionModal").classList.add("active");
+
+}
+
+
+function closePrescriptionModal() {
+
+    document.getElementById("prescriptionModal").classList.remove("active");
+
+}
+
+
+async function editPrescription(id) {
+
+    const prescription = allPrescriptions.find(
+        p => Number(p.prescription_id) === Number(id)
+    );
+
+    if (!prescription) {
+        showPrescriptionMessage("Prescription not found.", "error");
+        return;
+    }
+
+    document.getElementById("prescriptionId").value =
+        prescription.prescription_id;
+
+    document.getElementById("appointmentId").value =
+        prescription.appointment_id;
+
+    document.getElementById("diagnosis").value =
+        prescription.diagnosis || "";
+
+    document.getElementById("prescriptionNotes").value =
+        prescription.notes || "";
+
+    document.getElementById("prescriptionModalTitle").textContent =
+        "Update Prescription";
+
+    document.getElementById("prescriptionSubmitBtn").textContent =
+        "Update Prescription";
+
+    document.getElementById("prescriptionModal").classList.add("active");
+
+}
+
+
+document.getElementById("prescriptionForm").addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const id = document.getElementById("prescriptionId").value;
+
+    const appointmentId = document.getElementById("appointmentId").value;
+
+    const diagnosis = document.getElementById("diagnosis").value.trim();
+
+    const notes = document.getElementById("prescriptionNotes").value.trim();
+
+    if (!appointmentId) {
+        showPrescriptionMessage("Please select an appointment.", "error");
+        return;
+    }
+
+    if (!diagnosis) {
+        showPrescriptionMessage("Please enter a diagnosis.", "error");
+        return;
+    }
+
+    const payload = {
+        appointment_id: Number(appointmentId),
+        diagnosis: diagnosis,
+        notes: notes
+    };
+
+    const button = document.getElementById("prescriptionSubmitBtn");
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        const response = await fetch(
+            id ? `${prescriptionApi}/${id}` : prescriptionApi,
+            {
+                method: id ? "PUT" : "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(payload)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false || result.error) {
+            throw new Error(result.error || result.message || "Unable to save prescription.");
+        }
+
+        closePrescriptionModal();
+
+        await loadPrescriptions();
+
+        showPrescriptionMessage(
+            id
+                ? "Prescription updated successfully!"
+                : "Prescription added successfully!",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error("Save prescription error:", error);
+
+        showPrescriptionMessage(error.message, "error");
+
+    } finally {
+
+        button.disabled = false;
+
+        button.textContent = id
+            ? "Update Prescription"
+            : "Save Prescription";
+
+    }
+
+});
+
+
+async function deletePrescription(id) {
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this prescription?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        const response = await fetch(`${prescriptionApi}/${id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false || result.error) {
+            throw new Error(result.error || result.message || "Unable to delete prescription.");
+        }
+
+        await loadPrescriptions();
+
+        showPrescriptionMessage(
+            "Prescription deleted successfully!",
+            "success"
+        );
+
+    } catch (error) {
+
+        console.error("Delete prescription error:", error);
+
+        showPrescriptionMessage(error.message, "error");
+
+    }
+
+}
+
+
+document.getElementById("prescriptionSearch").addEventListener("input", function() {
+
+    const search = this.value.toLowerCase().trim();
+
+    const filtered = allPrescriptions.filter(p => {
+
+        const searchableText = [
+            p.prescription_id,
+            p.patient_name,
+            p.doctor_name,
+            p.diagnosis,
+            p.notes
+        ].join(" ").toLowerCase();
+
+        return searchableText.includes(search);
+
+    });
+
+    renderPrescriptions(filtered);
+
+});
+
+
+document.getElementById("prescriptionModal").addEventListener("click", function(event) {
+
+    if (event.target === this) {
+        closePrescriptionModal();
+    }
+
+});
+
+
+document.addEventListener("DOMContentLoaded", async function() {
+
+    await loadAppointments();
+
+    await loadPrescriptions();
+
+});
+</script>
+
+{% endblock %}
