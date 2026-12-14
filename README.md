@@ -188,23 +188,15 @@ Screenshots of the running application can be added here to demonstrate the user
 - Appointment Management
 - Billing Management
 
-## 9. Group Members
 
-| No. | Name | Student ID |
-|---|---|---|
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
 
-## 10. Course Information
+## 9. Course Information
 
 **Course:** Software Project III  
 **Department:** Computer Science and Engineering (CSE)  
 **University:** Daffodil International University
 
-## 11. Future Improvements
+## 10. Future Improvements
 
 - Improved security and role-based access control.
 - Better database configuration and validation.
@@ -212,7 +204,7 @@ Screenshots of the running application can be added here to demonstrate the user
 - Additional reporting and analytics features.
 - Online deployment for remote access.
 
-## 12. Repository
+## 11. Repository
 
 GitHub Repository:  
 https://github.com/Matul-Hossain/Hospital-Management-System-updated
